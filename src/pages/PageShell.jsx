@@ -3,6 +3,7 @@ import Navbar from "../features/home/Navbar";
 import Footer from "../features/home/Footer";
 import PageCta from "./PageCta";
 import BackHome from "../ui/BackHome";
+import SeoCopySection from "../seo/SeoCopySection";
 import Seo from "../seo/Seo";
 import { useLang } from "../i18n/LangContext";
 
@@ -32,6 +33,7 @@ export default function PageShell({ path, seo, children, hideCta = false }) {
           <BackHome />
         </div>
         {children}
+        <SeoCopySection path={path} />
         {!hideCta && <PageCta />}
       </main>
 

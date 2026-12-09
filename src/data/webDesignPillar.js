@@ -22,7 +22,7 @@ export const WEB_DESIGN_PILLAR = {
   cta: { primary: "درخواست مشاوره رایگان", secondary: "مشاهده همه خدمات" },
 
   stats: [
-    { value: "۱۳", label: "نوع سایت" },
+    { value: "۱۲", label: "نوع سایت" },
     { value: "سئو", label: "از روز اول" },
     { value: "۱۰۰٪", label: "واکنش‌گرا" },
   ],
@@ -159,7 +159,6 @@ export const WEB_DESIGN_PILLAR = {
       { href: "/web-design/store", label: "طراحی سایت فروشگاهی", forWho: "فروش آنلاین محصول" },
       { href: "/web-design/industrial", label: "طراحی سایت صنعتی و کارخانه‌ای", forWho: "تولیدکننده، صادرات، کاتالوگ فنی" },
       { href: "/web-design/multilingual", label: "طراحی سایت چندزبانه", forWho: "مخاطب خارجی و صادرات" },
-      { href: "/web-design/wordpress", label: "طراحی سایت وردپرسی", forWho: "سایت معرفی و وبلاگ با مدیریت آسان" },
       { href: "/web-design/custom", label: "طراحی سایت اختصاصی", forWho: "نیاز خاص، پنل و سیستم‌های سفارشی" },
       { href: "/web-design/landing", label: "طراحی لندینگ پیج", forWho: "کمپین تبلیغاتی و جذب سرنخ" },
       { href: "/web-design/clinic", label: "طراحی سایت پزشکی و کلینیک", forWho: "مطب، کلینیک، نوبت‌دهی" },
@@ -180,7 +179,7 @@ export const WEB_DESIGN_PILLAR = {
       {
         title: "وردپرس",
         text: "راه‌اندازی سریع‌تر، مدیریت محتوای ساده، مناسب سایت معرفی، شرکتی و وبلاگ.",
-        link: { label: "طراحی سایت وردپرسی", href: "/web-design/wordpress" },
+        link: { label: "راهنمای انتخاب وردپرس یا توسعه اختصاصی", href: "/web-design/wordpress" },
       },
       {
         title: "اختصاصی",
@@ -188,9 +187,9 @@ export const WEB_DESIGN_PILLAR = {
         link: { label: "طراحی سایت اختصاصی", href: "/web-design/custom" },
       },
       {
-        title: "راه میانی",
-        text: "قالب اختصاصی وردپرس.",
-        link: { label: "طراحی قالب اختصاصی وردپرس", href: "/services/wordpress-theme" },
+        title: "بازطراحی سایت موجود",
+        text: "بررسی وابستگی‌های سایت وردپرسی پیش از مهاجرت به رابط اختصاصی.",
+        link: { label: "راهنمای بازطراحی سایت وردپرسی", href: "/services/wordpress-theme" },
       },
     ],
     footer:
@@ -208,7 +207,7 @@ export const WEB_DESIGN_PILLAR = {
       { title: "ساختار و کلمات کلیدی", output: "نقشه سایت و برنامه سئو" },
       { title: "وایرفریم و طراحی UI/UX", output: "طرح قابل‌تایید در Figma" },
       { title: "توسعه فرانت‌اند", output: "صفحه‌های ریسپانسیو و سریع" },
-      { title: "توسعه بک‌اند / وردپرس", output: "پنل مدیریت، فرم‌ها، اتصال‌ها" },
+      { title: "توسعه بک‌اند", output: "پنل مدیریت، فرم‌ها، اتصال‌ها" },
       { title: "محتوا و سئو فنی", output: "متن، تیتر، Schema، سایت‌مپ" },
       { title: "تست و استقرار", output: "تست دستگاه‌ها، سرعت و امنیت، انتشار" },
       { title: "پشتیبانی و رشد", output: "رفع اشکال و بهبود مستمر" },

@@ -54,7 +54,7 @@ export default function HeroIntro() {
                 <span
                   className={i === hero.highlightLine ? "hl text-primary" : ""}
                 >
-                  <SplitWords text={line} start={start} />
+                  <SplitWords text={line} start={start} />{i < hero.titleLines.length - 1 ? " " : ""}
                 </span>
               </span>
             );

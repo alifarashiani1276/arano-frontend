@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import { site as originalSite } from "../../config/site";
 import { useLang } from "../../i18n/LangContext";
 import { useSite, useTeam } from "../../i18n/useData";
 import useSpotlight from "../../hooks/useSpotlight";
@@ -25,6 +26,7 @@ const ENTRY = [
 // compact: خلاصه برای صفحه اصلی (بدون بیو) + دکمه «بیشتر بدانید»؛ asH1: عنوان H1 در صفحه /team
 export default function Team({ compact = false, asH1 = false }) {
   const site = useSite();
+  const { isEn: isEnglish } = useLang();
   const TEAM = useTeam();
   const { t, isEn } = useLang();
   // کارت اول از سمتِ شروعِ صفحه وارد می‌شود (در انگلیسی چپ)
@@ -42,7 +44,7 @@ export default function Team({ compact = false, asH1 = false }) {
         <SectionHeading
           as={asH1 ? "h1" : "h2"}
           id="team-title"
-          {...site.sections.team}
+          {...(asH1 || isEnglish ? site.sections.team : originalSite.sections.team)}
         />
 
         <ul ref={listRef} className="mt-14 grid gap-6 md:grid-cols-3">

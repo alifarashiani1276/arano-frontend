@@ -81,7 +81,7 @@ export default function ServiceView({ path }) {
   const SERVICE_GROUPS = useServiceGroups();
   const entry = getPage(path, lang);
   const service = entry.service;
-  const group = SERVICE_GROUPS.find((g) => g.id === service.group);
+  const group = SERVICE_GROUPS.find((g) => g.id === (service.displayGroup ?? service.group));
   const related = service.related.map((p) => getPage(p, lang)).filter(Boolean);
   const apiBlog = useBlogLinks(path);
   const blog = service.blog.length > 0 ? service.blog : apiBlog;
@@ -111,15 +111,15 @@ export default function ServiceView({ path }) {
                 {service.heading ?? service.name}
               </h1>
               <p className="mt-5 text-base leading-8 text-muted md:text-lg">
-                {service.description}
+                {service.intro ?? service.description}
               </p>
 
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <Link
-                  to="/contact"
+                  to={service.displayGroup === "guides" ? entry.linkHref : "/contact"}
                   className="group inline-flex items-center gap-2 rounded-full bg-primary px-7 py-4 text-sm font-bold text-primary-foreground transition-[opacity,transform] duration-200 hover:opacity-90 active:scale-[0.97]"
                 >
-                  {t("مشاوره رایگان")}
+                  {service.displayGroup === "guides" ? entry.linkLabel : t("مشاوره رایگان")}
                   <ArrowForward
                     size={18}
                     aria-hidden="true"
@@ -190,7 +190,7 @@ export default function ServiceView({ path }) {
         </>
       )}
 
-      {!service.body && (
+      {!service.body && service.displayGroup !== "guides" && (
         <>
       {/* مراحل کار و تکنولوژی‌ها */}
       <section

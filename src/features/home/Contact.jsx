@@ -1,6 +1,7 @@
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { FiSend } from "react-icons/fi";
+import { site as originalSite } from "../../config/site";
 import { useLang } from "../../i18n/LangContext";
 import { useSite } from "../../i18n/useData";
 import { apiMessage, statusOf } from "../../lib/api";
@@ -62,6 +63,7 @@ function checkField(name, raw, m, t) {
 // فرم کامل فقط در /contact است. برای برگرداندن فرم به صفحه اصلی، در Home.jsx پراپ compact را بردارید.
 export default function Contact({ compact = false, asH1 = false }) {
   const site = useSite();
+  const { isEn: isEnglish } = useLang();
   const { t } = useLang();
   const { contact } = site;
   const { form } = contact;
@@ -196,7 +198,7 @@ export default function Contact({ compact = false, asH1 = false }) {
               <SectionHeading
                 as={asH1 ? "h1" : "h2"}
                 id="contact-title"
-                {...site.sections.contact}
+                {...(asH1 || isEnglish ? site.sections.contact : originalSite.sections.contact)}
               />
 
               <Reveal delay={1}>

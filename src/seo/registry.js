@@ -2,6 +2,7 @@
 // هم در مرورگر (کامپوننت Seo) و هم هنگام Build (vite/seoPlugin.js: سایت‌مپ و Meta ثابت HTML) استفاده می‌شود؛
 // پس فقط JS ساده است (بدون JSX).
 
+import { SEO_COPY_FA } from "../data/seoCopyFa.js";
 import { LANGS, localePath, stripLang } from "../i18n/config.js";
 import { EN_BLOG_SEO, EN_SEO } from "../i18n/en/seo.js";
 import { getBlogCategories, getServicePages, getWebDesignPillar } from "../i18n/text.js";
@@ -238,6 +239,7 @@ const BLOG_ENTRIES = LANGS.flatMap((lang) => [
 // هر صفحه‌ی فارسی یک نسخه‌ی انگلیسی (/en/...) هم دارد؛ alternates برای hreflang است.
 const withAlternates = (p) => ({
   ...p,
+  ...(p.lang === "fa" && SEO_COPY_FA[p.path] ? SEO_COPY_FA[p.path] : {}),
   alternates:
     p.alternates ??
     LANGS.map((l) => ({ lang: l, path: localePath(stripLang(p.path), l) })),

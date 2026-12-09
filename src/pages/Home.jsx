@@ -8,6 +8,7 @@ import Team from "../features/home/Team";
 import Contact from "../features/home/Contact";
 import Reviews from "../features/home/Reviews";
 import Footer from "../features/home/Footer";
+import SeoCopySection from "../seo/SeoCopySection";
 import Seo from "../seo/Seo";
 
 export default function Home() {
@@ -31,6 +32,7 @@ export default function Home() {
         <Marquee />
         <Stats />
         <ExploreLinks />
+        <SeoCopySection path="/" />
         <Team compact />
         <Contact compact />
         <Reviews />

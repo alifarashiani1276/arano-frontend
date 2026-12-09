@@ -3,6 +3,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { ALL_PAGES, BLOG_PAGES, articleMeta, getPage, resolveInternalLink } from "./registry.js";
 import { getJsonLd } from "./schema.js";
+import { SEO_COPY_FA } from "../data/seoCopyFa.js";
+import { getSite, getServicePages, getServiceGroups, getWebDesignPillar } from "../i18n/text.js";
 import { blogLinksFor, localizePost, localizePosts, normalizePost } from "../lib/blog.js";
 
 const post = normalizePost({
@@ -69,7 +71,7 @@ test("resolveInternalLink: خدمت و صفحه‌ی ثابت به زبان در
 });
 
 test("resolveInternalLink: hub وبلاگ و مقاله‌ی fa/en", () => {
-  assert.equal(resolveInternalLink("/blog", "fa").label, "وبلاگ آرانو");
+  assert.equal(resolveInternalLink("/blog", "fa").label, "وبلاگ آرانو؛ راهنماهای طراحی سایت، توسعه وب و سئو");
   assert.deepEqual(resolveInternalLink("/blog", "en"), { path: "/en/blog", label: "Arano Blog" });
   assert.deepEqual(resolveInternalLink("/blog/x", "fa", posts), { path: "/blog/x", label: "عنوان" });
   assert.deepEqual(resolveInternalLink("/blog/x", "en", localizePosts(posts, "en")), {
@@ -85,4 +87,40 @@ test("resolveInternalLink: مسیر ناشناخته، admin/dashboard و مقا
   assert.equal(resolveInternalLink("/blog/fa-only", "fa", posts).label, "فقط فارسی");
   assert.equal(resolveInternalLink("/blog/fa-only", "en", posts), null);
   assert.equal(resolveInternalLink("/blog/fa-only", "en", localizePosts(posts, "en")), null);
+});
+
+
+test("approved Persian SEO copy: all 30 routes share the exact registry metadata and headings", () => {
+  assert.equal(Object.keys(SEO_COPY_FA).length, 30);
+  for (const [path, copy] of Object.entries(SEO_COPY_FA)) {
+    const page = getPage(path, "fa");
+    assert.ok(page, path);
+    for (const key of ["title", "description", "h1", "intro", "sectionTitle", "sectionBody", "linkLabel", "linkHref"]) {
+      assert.equal(page[key], copy[key], `${path}: ${key}`);
+    }
+    if (page.service) {
+      assert.equal(page.service.heading, copy.h1);
+      assert.equal(page.service.intro, copy.intro);
+    }
+    assert.ok(getPage(path, "en"), path);
+  }
+  assert.equal(getSite("fa").hero.titleLines.join(" "), SEO_COPY_FA["/"].h1);
+  assert.equal(getWebDesignPillar("fa").heading, SEO_COPY_FA["/web-design"].h1);
+  for (const key of ["services", "portfolio", "about", "team", "contact"]) {
+    assert.equal(getSite("fa").sections[key].title, SEO_COPY_FA[`/${key}`].h1);
+    assert.equal(getSite("fa").sections[key].description, SEO_COPY_FA[`/${key}`].intro);
+  }
+});
+
+test("Persian WordPress routes are guides, with stable URLs and informational schema", () => {
+  const guides = getServicePages("fa").filter((p) => p.displayGroup === "guides");
+  assert.deepEqual(guides.map((p) => p.path), ["/web-design/wordpress", "/services/wordpress-theme"]);
+  assert.ok(getServiceGroups("fa").some((g) => g.id === "guides"));
+  for (const guide of guides) {
+    const types = getJsonLd(getPage(guide.path, "fa")).map((s) => s["@type"]);
+    assert.ok(!types.includes("Service"));
+    assert.ok(types.includes("FAQPage"));
+  }
+  assert.ok(guides[0].body.some((b) => b.type === "table"));
+  assert.equal(getServicePages("en").filter((p) => p.displayGroup).length, 0);
 });

@@ -1,3 +1,5 @@
+import { SEO_COPY_FA } from "../data/seoCopyFa";
+import { Link } from "../i18n/Link";
 import PageShell from "./PageShell";
 import BlogEmptyState from "../features/blog/BlogEmptyState";
 import BlogListing from "../features/blog/BlogListing";
@@ -11,7 +13,8 @@ import SectionHeading from "../ui/SectionHeading";
 // بدون مقاله: Empty State + noindex. با مقاله: فهرست، جست‌وجو و فیلتر.
 export default function BlogPage() {
   const { data: posts = [], isLoading, isError, refetch } = useBlogPosts();
-  const { t } = useLang();
+  const { t, isEn } = useLang();
+  const copy = SEO_COPY_FA["/blog"];
 
   return (
     <PageShell path="/blog" seo={{ noindex: !isLoading && !isError && posts.length === 0 }}>
@@ -21,8 +24,8 @@ export default function BlogPage() {
             as="h1"
             id="blog-title"
             eyebrow={t("وبلاگ")}
-            title={t("وبلاگ آرانو")}
-            description={t("مقاله‌های تخصصی درباره‌ی توسعه نرم‌افزار، طراحی رابط، طراحی سایت و سئو.")}
+            title={isEn ? t("وبلاگ آرانو") : copy.h1}
+            description={isEn ? t("مقاله‌های تخصصی درباره‌ی توسعه نرم‌افزار، طراحی رابط، طراحی سایت و سئو.") : copy.intro}
           />
 
           <div className="mt-12">
@@ -44,6 +47,15 @@ export default function BlogPage() {
             />
           </div>
 
+          {!isEn && (
+            <section aria-labelledby="blog-guides-title" className="mt-16">
+              <h2 id="blog-guides-title" className="text-2xl font-black md:text-3xl">راهنماها</h2>
+              <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                <Link to="/web-design/wordpress" className="rounded-2xl border border-border bg-surface p-5 font-bold hover:border-primary">راهنمای انتخاب وردپرس یا توسعه اختصاصی</Link>
+                <Link to="/services/wordpress-theme" className="rounded-2xl border border-border bg-surface p-5 font-bold hover:border-primary">راهنمای بازطراحی سایت وردپرسی</Link>
+              </div>
+            </section>
+          )}
           <section aria-labelledby="blog-categories-title" className="mt-24">
             <Reveal>
               <h2 id="blog-categories-title" className="text-2xl font-black md:text-3xl">

@@ -9,13 +9,14 @@ const COLS = {
   main: "lg:grid-cols-4",
   "web-design": "lg:grid-cols-4",
   extra: "lg:grid-cols-3",
+  guides: "lg:grid-cols-2",
 };
 
 function Group({ group }) {
   const listRef = useRef(null);
   useSpotlight(listRef, ".spot");
   const SERVICE_PAGES = useServicePages();
-  const pages = SERVICE_PAGES.filter((p) => p.group === group.id);
+  const pages = SERVICE_PAGES.filter((p) => (p.displayGroup ?? p.group) === group.id);
 
   return (
     <section

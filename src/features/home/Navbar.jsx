@@ -453,6 +453,12 @@ export default function Navbar() {
                       >
                         {item.label}
                       </SmartLink>
+                      {item.href === "/blog" && item.items.map((subItem) => (
+                        <SmartLink key={subItem.href} href={subItem.href} onClick={closeMenu}
+                          className="block rounded-xl px-4 py-2 text-sm text-muted hover:bg-surface">
+                          {subItem.label}
+                        </SmartLink>
+                      ))}
                     </div>
                   );
                 }

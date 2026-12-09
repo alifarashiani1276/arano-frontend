@@ -156,7 +156,7 @@ export function getJsonLd(page) {
     );
   } else if (page.kind === "service") {
     out.push(breadcrumbLd(getBreadcrumbs(page)));
-    out.push(serviceLd(page));
+    if (page.service.displayGroup !== "guides") out.push(serviceLd(page));
     out.push(faqLd(page.service.faq));
   } else if (["blog", "blog-category", "article"].includes(page.kind)) {
     out.push(breadcrumbLd(getBreadcrumbs(page)));

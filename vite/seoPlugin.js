@@ -54,7 +54,7 @@ function fallbackHtml(page) {
       : `<p><a href="${localePath("/services", lang)}">${lang === "en" ? "Arano Services" : "خدمات آرانو"}</a></p>`;
   return `<noscript><main dir="${dir}" style="font-family:sans-serif;padding:24px"><h1>${esc(
     page.h1,
-  )}</h1><p>${esc(page.description || DEFAULT_DESCRIPTION)}</p>${links}</main></noscript>`;
+  )}</h1><p>${esc(page.intro || page.description || DEFAULT_DESCRIPTION)}</p>${page.sectionTitle ? `<section><h2>${esc(page.sectionTitle)}</h2><p>${esc(page.sectionBody)}</p><a href="${esc(page.linkHref)}">${esc(page.linkLabel)}</a></section>` : ""}${links}</main></noscript>`;
 }
 
 // index.html ممکن است خودش canonical / og / twitter / JSON-LD ثابت (مخصوص صفحه اصلی) داشته باشد؛
@@ -123,7 +123,7 @@ const EN_SRC = "src/i18n/en";
 const SOURCES = {
   home: ["src/pages/Home.jsx", "src/features/home", "src/config/site.js", "src/data/services.js"],
   hub: ["src/pages/ServicesPage.jsx", "src/data/servicePages.js", "src/data/services.js"],
-  service: ["src/data/servicePages.js"],
+  service: ["src/data/servicePages.js", "src/data/seoCopyFa.js"],
   "/portfolio": ["src/pages/PortfolioPage.jsx", "src/data/projects.js"],
   "/about": ["src/pages/AboutPage.jsx"],
   "/team": ["src/pages/TeamPage.jsx", "src/data/team.js"],
@@ -158,7 +158,7 @@ function makeLastmod(root) {
         : stripLang(page.path);
     const files = SOURCES[key];
     if (!files) return "";
-    return gitDate(page.lang === "en" ? [...files, EN_SRC] : files);
+    return gitDate(page.lang === "en" ? [...files, EN_SRC] : [...files, "src/data/seoCopyFa.js"]);
   };
 }
 
@@ -244,8 +244,8 @@ function buildBlogConfig() {
     breadcrumbs: perLang((l) => ({ home: LABELS[l].home, blog: LABELS[l].blog })),
     // عنوان صفحه‌ی دسته = «{name} | {blogBrand}»؛ عنوان لیست و دسته‌ها از hub و categories
     hub: perLang((l) => {
-      const { h1, title, description } = hubOf(l);
-      return { h1, title, description };
+      const { h1, title, description, intro, sectionTitle, sectionBody, linkLabel, linkHref } = hubOf(l);
+      return { h1, title, description, ...(intro ? { intro, sectionTitle, sectionBody, linkLabel, linkHref } : {}) };
     }),
     categories: getBlogCategories("fa").map((fa) => ({
       slug: fa.slug,
