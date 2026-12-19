@@ -21,6 +21,12 @@ export const DEFAULT_DESCRIPTION =
 
 const STATIC_PAGES = [
   {
+    path: "/pricing", kind: "page", priority: 0.8,
+    title: "قیمت طراحی سایت و برآورد هزینه پروژه | آرانو",
+    h1: "برآورد هزینه طراحی سایت",
+    description: "هزینه طراحی سایت را براساس تعداد قالب‌ها، زبان‌ها و اتصال‌ها بررسی کنید و برای دریافت پیشنهاد مکتوب، مشخصات پروژه را بفرستید.",
+  },
+  {
     path: "/",
     kind: "home",
     h1: "آرانو؛ تیم توسعه نرم‌افزار",
@@ -126,7 +132,10 @@ const STATIC_BY_LANG = LANGS.flatMap((lang) =>
             { name: T[lang].home, path: localePath("/", lang) },
             { name: T[lang].webDesign, path: localePath("/web-design", lang) },
           ]
-        : p.breadcrumbs,
+        : p.path === "/" ? undefined : [
+            { name: T[lang].home, path: localePath("/", lang) },
+            { name: (lang === "en" ? EN_SEO[p.path]?.h1 : SEO_COPY_FA[p.path]?.h1) || p.h1, path: localePath(p.path, lang) },
+          ],
   })),
 );
 
@@ -145,7 +154,7 @@ const SERVICE_ENTRIES = LANGS.flatMap((lang) =>
       service: p,
       breadcrumbs: [
         { name: T[lang].home, path: localePath("/", lang) },
-        { name: T[lang].services, path: localePath("/services", lang) },
+        p.path.startsWith("/web-design/") ? { name: T[lang].webDesign, path: localePath("/web-design", lang) } : { name: T[lang].services, path: localePath("/services", lang) },
         { name: p.name, path },
       ],
     };

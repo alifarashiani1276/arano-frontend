@@ -1,3 +1,5 @@
+import { build } from "vite";
+import { pathToFileURL } from "node:url";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -13,7 +15,7 @@ import {
 } from "../src/seo/registry.js";
 import { LANGS, LANG_META, localePath, stripLang } from "../src/i18n/config.js";
 import { getJsonLd, organizationLd } from "../src/seo/schema.js";
-import { getBlogCategories, getServicePages } from "../src/i18n/text.js";
+import { getBlogCategories } from "../src/i18n/text.js";
 
 // فقط در Build اجرا می‌شود و بعد از ساخت dist، این کارها را می‌کند:
 // ۱) برای هر صفحه‌ی سایت (غیر وبلاگ) یک index.html جدا (مثلاً dist/services/seo/index.html) می‌نویسد
@@ -36,25 +38,21 @@ const esc = (s) =>
 
 const jsonSafe = (o) => JSON.stringify(o).replace(/</g, "\\u003c");
 
-function fallbackHtml(page) {
-  const lang = page.lang ?? "fa";
-  const { dir } = LANG_META[lang];
-  const list = (items) =>
-    `<ul>${items
-      .map((i) => `<li><a href="${i.href}">${esc(i.name)}</a></li>`)
-      .join("")}</ul>`;
-  const links =
-    page.kind === "hub"
-      ? list(
-          getServicePages(lang).map((s) => ({
-            href: localePath(s.path, lang),
-            name: s.name,
-          })),
-        )
-      : `<p><a href="${localePath("/services", lang)}">${lang === "en" ? "Arano Services" : "خدمات آرانو"}</a></p>`;
-  return `<noscript><main dir="${dir}" style="font-family:sans-serif;padding:24px"><h1>${esc(
-    page.h1,
-  )}</h1><p>${esc(page.intro || page.description || DEFAULT_DESCRIPTION)}</p>${page.sectionTitle ? `<section><h2>${esc(page.sectionTitle)}</h2><p>${esc(page.sectionBody)}</p><a href="${esc(page.linkHref)}">${esc(page.linkLabel)}</a></section>` : ""}${links}</main></noscript>`;
+async function prerender(root, pages) {
+  const temp = fs.mkdtempSync(path.join(root, ".prerender-"));
+  try {
+    await build({
+      root, configFile: false, publicDir: false, logLevel: "error",
+      ssr: { noExternal: ["react-icons"] },
+      esbuild: { jsx: "automatic" },
+      build: { ssr: "vite/prerender.jsx", outDir: temp,
+        rollupOptions: { output: { entryFileNames: "render.mjs" } } },
+    });
+    const { render } = await import(pathToFileURL(path.join(temp, "render.mjs")).href);
+    return pages.map(render);
+  } finally {
+    fs.rmSync(temp, { recursive: true, force: true });
+  }
 }
 
 // index.html ممکن است خودش canonical / og / twitter / JSON-LD ثابت (مخصوص صفحه اصلی) داشته باشد؛
@@ -65,7 +63,7 @@ const stripShellSeo = (html) =>
     .replace(/\s*<meta\s+(?:property|name)="(?:og|twitter):[^"]*"[\s\S]*?\/>/gi, "")
     .replace(/\s*<script type="application\/ld\+json">[\s\S]*?<\/script>/gi, "");
 
-function renderPage(shellRaw, page) {
+function renderPage(shellRaw, page, content = "") {
   const shell = stripShellSeo(shellRaw);
   const description = page.description || DEFAULT_DESCRIPTION;
   const lang = page.lang ?? "fa";
@@ -113,7 +111,7 @@ function renderPage(shellRaw, page) {
       `<meta name="description" content="${esc(description)}" />`,
     )
     .replace("</head>", `    ${tags.join("\n    ")}\n  </head>`)
-    .replace(/<body[^>]*>/i, (m) => `${m}\n    ${fallbackHtml(page)}`);
+    .replace('<div id="root">', () => '<div id="root">' + content);
 }
 
 // ───────── lastmod واقعی ─────────
@@ -156,7 +154,7 @@ function makeLastmod(root) {
       page.kind === "home" || page.kind === "hub" || page.kind === "service"
         ? page.kind
         : stripLang(page.path);
-    const files = SOURCES[key];
+    const files = SOURCES[key] && [...SOURCES[key], "src/seo", "src/pages/PricingPage.jsx", "src/features/services", "src/data/webDesignPillar.js", "src/data/webDesignContent.js"];
     if (!files) return "";
     return gitDate(page.lang === "en" ? [...files, EN_SRC] : [...files, "src/data/seoCopyFa.js"]);
   };
@@ -276,13 +274,25 @@ export default function seoPlugin() {
       root = config.root;
       outDir = path.resolve(config.root, config.build.outDir);
     },
-    closeBundle() {
+    async closeBundle() {
       const shellPath = path.join(outDir, "index.html");
       if (!fs.existsSync(shellPath)) return;
       const shell = fs.readFileSync(shellPath, "utf8");
 
-      for (const page of ALL_PAGES) {
-        const html = renderPage(shell, page);
+      // Never use the rendered home page as the shell of an unknown URL.
+      const neutral = stripShellSeo(shell).replace(/<title>.*?<\/title>/, "<title>ARANO</title>");
+      fs.writeFileSync(path.join(outDir, "blog-shell.html"), neutral);
+      fs.writeFileSync(path.join(outDir, "private.html"),
+        neutral.replace("</head>", '<meta name="robots" content="noindex, follow" /></head>'));
+      const bodies = await prerender(root, ALL_PAGES);
+      const privatePages = LANGS.flatMap(lang =>
+        ["login", "admin", "admin/forgot-password", "otp", "complete-profile", "pending"].map(route => ({
+          path: localePath("/auth/" + route, lang), lang, noindex: true,
+          title: lang === "en" ? "Account access | ARANO" : "دسترسی به حساب | آرانو",
+          description: lang === "en" ? "Secure account access" : "ورود و بازیابی حساب آرانو",
+        })));
+      for (const [i, page] of [...ALL_PAGES, ...privatePages].entries()) {
+        const html = renderPage(shell, page, bodies[i]);
         const target =
           page.path === "/"
             ? shellPath

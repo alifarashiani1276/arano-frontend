@@ -1,3 +1,4 @@
+import { leadContext, confirmLead } from "../lib/analytics";
 import { api } from "../lib/api";
 
 const data = (response) => response.data.data;
@@ -11,8 +12,14 @@ export const getUserProjects = () =>
 export const getUserProject = (id) =>
   api.get(`/projects/${id}`).then((response) => data(response).project);
 
-export const createUserProject = (payload) =>
-  api.post("/projects", payload).then((response) => data(response).project);
+export async function createUserProject(payload) {
+  const context = await leadContext("project");
+  const response = await api.post("/projects", { ...payload, ...context });
+  const project = data(response)?.project;
+  if (!project) throw new Error("Missing project confirmation");
+  confirmLead(context, response.data);
+  return project;
+}
 
 export const updateUserProject = (id, payload) =>
   api

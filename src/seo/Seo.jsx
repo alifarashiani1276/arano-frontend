@@ -73,6 +73,10 @@ export default function Seo({ path, meta }) {
     setMeta("property", "og:image", ogImage);
     setMeta("name", "twitter:card", "summary_large_image");
 
+    setMeta("name", "twitter:title", page.title);
+    setMeta("name", "twitter:description", description);
+    setMeta("name", "twitter:image", ogImage);
+
     // hreflang: نسخه‌های زبانی همین صفحه (+ x-default = فارسی)
     document.head
       .querySelectorAll('link[rel="alternate"][hreflang]')

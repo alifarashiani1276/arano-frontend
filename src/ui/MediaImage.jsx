@@ -28,6 +28,8 @@ export default function MediaImage({
           )}
           <img
             src={mobileSrc || src}
+            {...(fallback.startsWith("/images/services/") ? {width: 800, height: 500} : {})}
+            {...(priority ? {fetchpriority: "high"} : {})}
             alt={alt}
             loading={priority ? "eager" : "lazy"}
             decoding="async"

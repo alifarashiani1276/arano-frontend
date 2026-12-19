@@ -124,3 +124,23 @@ test("Persian WordPress routes are guides, with stable URLs and informational sc
   assert.ok(guides[0].body.some((b) => b.type === "table"));
   assert.equal(getServicePages("en").filter((p) => p.displayGroup).length, 0);
 });
+
+test("commercial routes are reciprocal, self-referencing and have valid breadcrumbs", () => {
+  for (const page of ALL_PAGES) {
+    assert.ok(!/^\/(en\/)?(auth|admin|dashboard)(\/|$)/.test(page.path));
+    assert.ok(page.alternates.some(a => a.path === page.path));
+    for (const alternate of page.alternates) {
+      const pair = ALL_PAGES.find(other => other.path === alternate.path);
+      assert.ok(pair?.alternates.some(a => a.path === page.path), page.path);
+    }
+    const graph = getJsonLd(page);
+    const org = graph.find(item => item["@type"] === "Organization");
+    assert.ok(org.telephone && org.email && org.alternateName.includes("ARANO"));
+    if (page.kind !== "home") {
+      const trail = graph.find(item => item["@type"] === "BreadcrumbList");
+      assert.ok(trail.itemListElement.at(-1).item.endsWith(page.path));
+    }
+  }
+  assert.equal(getPage("/web-design/store").h1, "طراحی سایت فروشگاهی اختصاصی با آرانو");
+  assert.equal(getPage("/pricing", "en").path, "/en/pricing");
+});

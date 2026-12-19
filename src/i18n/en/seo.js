@@ -1,5 +1,10 @@
 // English SEO text (title / h1 / description) of the static pages, keyed by the Persian path.
 export const EN_SEO = {
+  "/pricing": {
+    title: "Website pricing and project estimates | ARANO",
+    h1: "Website cost estimate",
+    description: "Compare website scope, integrations and recurring costs. Prepare a brief for a tailored estimate.",
+  },
   "/": {
     h1: "Arano: Software Development Team",
     title: "Arano Web Studio | Website Design & Branding",

@@ -23,6 +23,7 @@ const DELAYS = ["", "delay-100", "delay-200", "delay-300", "delay-500"];
 export default function Reveal({
   as: Tag = "div",
   delay = 0,
+  immediate = false,
   className = "",
   children,
   ...rest
@@ -44,6 +45,7 @@ export default function Reveal({
   return (
     <Tag
       ref={ref}
+      data-in={immediate || undefined}
       className={`translate-y-6 opacity-0 transition-[opacity,transform] duration-700 ease-out data-[in=true]:translate-y-0 data-[in=true]:opacity-100 ${DELAYS[delay] ?? ""} ${className}`}
       {...rest}
     >

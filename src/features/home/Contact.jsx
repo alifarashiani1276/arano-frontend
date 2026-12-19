@@ -1,3 +1,4 @@
+import { useLocation } from "react-router-dom";
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { FiSend } from "react-icons/fi";
@@ -7,7 +8,7 @@ import { useSite } from "../../i18n/useData";
 import { apiMessage, statusOf } from "../../lib/api";
 import { MOBILE_REGEX, normalizePhone, sanitizeText } from "../../lib/security";
 import { sendConsultation } from "../../services/consultationService";
-import { trackEvent } from "../../lib/analytics";
+import { leadContext, confirmLead } from "../../lib/analytics";
 import Icon from "../../ui/Icon";
 import MoreLink from "../../ui/MoreLink";
 import Reveal from "../../ui/Reveal";
@@ -18,6 +19,7 @@ const FIELD =
 
 const ERROR_CLASS = "mt-1.5 text-xs font-bold text-red-600 dark:text-red-400";
 
+const whatsapp = import.meta.env.VITE_WHATSAPP_NUMBER || "";
 const MESSAGE_MIN = 10;
 const MESSAGE_MAX = 1000;
 
@@ -69,7 +71,9 @@ export default function Contact({ compact = false, asH1 = false }) {
   const { form } = contact;
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
-  const [messageLength, setMessageLength] = useState(0);
+  const { state } = useLocation();
+  const brief = typeof state?.brief === "string" ? state.brief.slice(0, MESSAGE_MAX) : "";
+  const [messageLength, setMessageLength] = useState(brief.length);
 
   const handleBlur = (e) => {
     const { name, value } = e.target;
@@ -87,6 +91,8 @@ export default function Contact({ compact = false, asH1 = false }) {
 
   const resetForm = (formEl) => {
     formEl.reset();
+    formEl.elements.message.defaultValue = "";
+    formEl.elements.message.value = "";
     setErrors({});
     setMessageLength(0);
   };
@@ -133,8 +139,9 @@ export default function Contact({ compact = false, asH1 = false }) {
 
     setSubmitting(true);
     try {
-      await sendConsultation(clean);
-      trackEvent("generate_lead", { method: "consultation_form" });
+      const context = await leadContext("consultation");
+      const response = await sendConsultation({ ...clean, ...context });
+      confirmLead(context, response);
       toast.success(contact.successMessage);
       resetForm(formEl);
     } catch (err) {
@@ -233,6 +240,11 @@ export default function Contact({ compact = false, asH1 = false }) {
                       </span>
                     </li>
                   ))}
+                  {/^[1-9]\d{7,14}$/.test(whatsapp) && (
+                    <li><a href={`https://wa.me/${whatsapp}`} className="font-bold underline underline-offset-4">
+                      {isEnglish ? "Chat on WhatsApp" : "گفت‌وگو در واتساپ"}
+                    </a></li>
+                  )}
                 </ul>
               </Reveal>
 
@@ -248,6 +260,7 @@ export default function Contact({ compact = false, asH1 = false }) {
             {!compact && (
             <Reveal delay={2}>
               <form
+                id="consultation-form"
                 onSubmit={handleSubmit}
                 noValidate
                 autoComplete="on"
@@ -315,6 +328,7 @@ export default function Contact({ compact = false, asH1 = false }) {
                   <textarea
                     id="contact-message"
                     name="message"
+                    defaultValue={brief}
                     required
                     rows={4}
                     maxLength={MESSAGE_MAX}

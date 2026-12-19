@@ -315,7 +315,7 @@ html,
 body {
   padding: 0;
   margin: 0;
-  font-family: "Vazir";
+  font-family: "Peyda";
   min-height: 100%;
   min-height: 100dvh;
   user-select: auto; /* متن همه‌جا قابل انتخاب و کپی باشد */
@@ -2404,5 +2404,21 @@ body {
   .support-widget__panel {
     width: calc(100vw - 32px);
     max-width: 280px;
+  }
+}
+
+main :focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+}
+main [id] { scroll-margin-top: 6rem; }
+@media (max-width: 640px) {
+  main form :is(input, select, textarea) { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  main *, main *::before, main *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

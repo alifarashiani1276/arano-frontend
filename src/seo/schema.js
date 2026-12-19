@@ -25,33 +25,28 @@ export const organizationLd = () => ({
   "@type": "Organization",
   "@id": `${SITE_URL}/#organization`,
   name: SITE_NAME,
-  alternateName: SITE_NAME_EN,
+  alternateName: ["ARANO", SITE_NAME_EN],
   url: `${SITE_URL}/`,
   logo: `${SITE_URL}/images/arano-pwa-512.png`,
   description: site.slogan,
-  email: emailItem?.value,
+  email: emailItem?.values?.[0]?.value,
   contactPoint: {
     "@type": "ContactPoint",
-    telephone: toIntlPhone(phoneItem?.value),
+    telephone: toIntlPhone(phoneItem?.values?.[0]?.value),
     contactType: "customer support",
     availableLanguage: ["fa", "en"],
   },
-  telephone: toIntlPhone(phoneItem?.value),
-  address: {
-    "@type": "PostalAddress",
-    addressRegion: "خراسان رضوی",
-    addressLocality: "جغتای",
-    addressCountry: "IR",
-  },
-  sameAs: site.socials.map((s) => s.href),
+  telephone: toIntlPhone(phoneItem?.values?.[0]?.value),
+  sameAs: site.socials.filter(s => s.href === "https://instagram.com/arano_group").map(s => s.href),
 });
 
 export const websiteLd = (lang) => ({
   "@context": CTX,
   "@type": "WebSite",
   name: SITE_NAME,
-  alternateName: SITE_NAME_EN,
+  alternateName: ["ARANO", SITE_NAME_EN],
   url: `${SITE_URL}/`,
+  publisher: { "@id": `${SITE_URL}/#organization` },
   inLanguage: LANG_META[lang].ldLang,
 });
 
@@ -83,7 +78,7 @@ export const serviceLd = (page) => ({
   serviceType: page.h1,
   description: page.description,
   url: absUrl(page.path),
-  areaServed: { "@type": "Country", name: "ایران" },
+  areaServed: { "@type": "Country", name: page.lang === "en" ? "Iran" : "ایران" },
   provider: {
     "@type": "Organization",
     "@id": `${SITE_URL}/#organization`,
@@ -109,7 +104,7 @@ export const articleLd = (page) => {
     ...(post.cover
       ? { image: absAsset(post.cover.src || post.cover.mobileSrc) }
       : {}),
-    author: post.author
+    author: post.author && !["تیم آرانو", "ARANO Team"].includes(post.author)
       ? { "@type": "Person", name: post.author }
       : {
           "@type": "Organization",
@@ -165,5 +160,6 @@ export function getJsonLd(page) {
       if (page.article.faq?.length) out.push(faqLd(page.article.faq));
     }
   }
+  if (page.kind !== "home" && page.breadcrumbs?.length && !out.some(item => item["@type"] === "BreadcrumbList")) out.push(breadcrumbLd(page.breadcrumbs));
   return out;
 }

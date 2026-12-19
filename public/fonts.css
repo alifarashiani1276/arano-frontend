@@ -1,23 +1,23 @@
 @font-face {
-  font-family: "Vazir";
+  font-family: "Peyda";
   font-style: normal;
   font-display: swap;
   font-weight: 400;
-  src: url("/fonts/Vazirmatn-Regular.woff2") format("woff2");
+  src: url("/fonts/PeydaWeb-Regular.woff2") format("woff2");
 }
 
 @font-face {
-  font-family: "Vazir";
+  font-family: "Peyda";
   font-style: normal;
   font-display: swap;
   font-weight: 700;
-  src: url("/fonts/Vazirmatn-Bold.woff2") format("woff2");
+  src: url("/fonts/PeydaWeb-Bold.woff2") format("woff2");
 }
 
 @font-face {
-  font-family: "Vazir";
+  font-family: "Peyda";
   font-style: normal;
   font-display: swap;
   font-weight: 900;
-  src: url("/fonts/Vazirmatn-Black.woff2") format("woff2");
+  src: url("/fonts/PeydaWeb-Black.woff2") format("woff2");
 }

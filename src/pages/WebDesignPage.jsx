@@ -161,6 +161,10 @@ export default function WebDesignPage() {
       <Tech data={pillar.tech} />
       <SeoDriven data={pillar.seo} />
       <Cost data={pillar.cost} />
+      <div className="mx-auto flex max-w-6xl flex-wrap gap-6 px-5 font-bold underline underline-offset-4">
+        <Link to="/pricing">{lang === "en" ? "Estimate project costs" : "برآورد هزینه پروژه"}</Link>
+        <Link to="/blog/corporate-website-project-brief">{lang === "en" ? "Write a corporate website brief" : "راهنمای نوشتن شرح پروژه سایت شرکتی"}</Link>
+      </div>
       <LocalAndExpertise local={pillar.local} expertise={pillar.expertise} />
       {portfolio.length > 0 && <PortfolioBand data={pillar.portfolio} projects={portfolio} />}
       <WhyUs data={pillar.whyUs} />

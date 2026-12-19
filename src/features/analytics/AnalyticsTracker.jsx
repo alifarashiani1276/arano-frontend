@@ -9,7 +9,7 @@ import {
 
 // داشبورد و پنل ادمین ردیابی نمی‌شوند (ترافیک داخلی تیم).
 const isPrivate = (pathname) =>
-  /^\/(admin|dashboard)(\/|$)/.test(pathname);
+  /^\/(admin|dashboard|auth)(\/|$)/.test(stripLang(pathname));
 
 // رویدادهای lead با یک listener سراسری (بدون دست‌زدن به کامپوننت‌ها):
 // تماس، واتساپ، تلگرام و کلیک روی لینک‌های «ارتباط/ثبت درخواست مشاوره».
@@ -18,9 +18,11 @@ function onClick(e) {
   if (!a || isPrivate(window.location.pathname)) return;
   const href = a.getAttribute("href") || "";
 
-  if (href.startsWith("tel:")) {
-    trackEvent("phone_click", { contact_method: "phone" });
-  } else if (/wa\.me|whatsapp\.com/i.test(href)) {
+  if (a.dataset.portfolioId) {
+    trackEvent("view_portfolio", { project_id: a.dataset.portfolioId });
+  } else if (href.startsWith("tel:")) {
+    trackEvent("contact_click", { contact_method: "phone" });
+  } else if (/^https?:\/\/(?:wa\.me|(?:[\w-]+\.)*whatsapp\.com)\//i.test(href)) {
     trackEvent("whatsapp_click", { contact_method: "whatsapp" });
   } else if (/t\.me|telegram\./i.test(href)) {
     trackEvent("telegram_click", { contact_method: "telegram" });
@@ -36,7 +38,6 @@ function onClick(e) {
       stripLang(url.pathname) === "/contact"
     ) {
       trackEvent("consultation_click", {
-        link_text: (a.textContent || "").trim().slice(0, 60),
         page_path: window.location.pathname,
       });
     }
@@ -47,10 +48,10 @@ export default function AnalyticsTracker() {
   const { pathname, search } = useLocation();
 
   useEffect(() => {
-    startAnalytics();
+    if (!isPrivate(pathname)) startAnalytics();
     document.addEventListener("click", onClick);
     return () => document.removeEventListener("click", onClick);
-  }, []);
+  }, [pathname]);
 
   // یک page_view برای هر تغییر مسیر؛ کمی تأخیر تا Seo.jsx عنوان صفحه را ست کند.
   useEffect(() => {

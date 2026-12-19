@@ -275,7 +275,7 @@ export const EN_WEB_DESIGN_PILLAR = {
     id: "mashhad",
     toc: "Web design in Mashhad",
     title: "Web design in Mashhad",
-    text: "Arano is based in Mashhad and designs websites for businesses in Mashhad and across Iran. For local businesses, an SEO-driven site combined with a Google Business Profile and city keywords is very effective.",
+    text: "For Mashhad retailers we map local delivery zones and pickup. For companies we design catalogue enquiries. Send a brief for a written scope and timeline, then approve the design and review the test site with us. Compare {{our work|/portfolio}} and support terms. {{Joghatai and Mashhad guide|/blog/website-design-joghatai-mashhad}} • {{Contact ARANO|/contact}}",
   },
 
   expertise: {

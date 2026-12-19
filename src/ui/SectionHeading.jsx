@@ -9,7 +9,7 @@ export default function SectionHeading({
   className = "",
 }) {
   return (
-    <Reveal className={`max-w-2xl ${className}`}>
+    <Reveal immediate={Heading === "h1"} className={`max-w-2xl ${className}`}>
       <p className="mb-4 flex items-center gap-3 text-sm font-bold text-primary">
         <span aria-hidden="true" className="h-px w-8 bg-primary" />
         {eyebrow}

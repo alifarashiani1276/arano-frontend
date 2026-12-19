@@ -1,3 +1,4 @@
+import { StoreExample } from "./Scope";
 import { Link } from "../../i18n/Link";
 import { ArrowForward } from "../../i18n/Arrow";
 import { useLang } from "../../i18n/LangContext";
@@ -119,7 +120,7 @@ export default function ServiceView({ path }) {
                   to={service.displayGroup === "guides" ? entry.linkHref : "/contact"}
                   className="group inline-flex items-center gap-2 rounded-full bg-primary px-7 py-4 text-sm font-bold text-primary-foreground transition-[opacity,transform] duration-200 hover:opacity-90 active:scale-[0.97]"
                 >
-                  {service.displayGroup === "guides" ? entry.linkLabel : t("مشاوره رایگان")}
+                  {(service.displayGroup === "guides" || (!isEn && path === "/web-design/store")) ? entry.linkLabel : t("مشاوره رایگان")}
                   <ArrowForward
                     size={18}
                     aria-hidden="true"
@@ -151,6 +152,15 @@ export default function ServiceView({ path }) {
       </section>
 
       {/* بدنه: اگر متن سئوشده‌ی کامل (service.body) موجود باشد همان، وگرنه توضیح کوتاه «درباره» */}
+      {path === "/web-design/store" && <StoreExample />}
+      {path === "/web-design/corporate" && <section className="mx-auto max-w-4xl px-5 py-8 leading-8">
+        <h2 className="mb-4 text-2xl font-black">{isEn ? "What should your team approve?" : "پیش از تحویل سایت شرکتی چه چیزی را تأیید کنیم؟"}</h2>
+        <p>{isEn ? "Select one product and ask a buyer to find its specification sheet on mobile and request a quote. Check that the sales team receives the correct product reference. Agree on who updates the catalogue and whether requests go to email or your CRM. Integration and ongoing support are scoped separately." : "یک محصول را انتخاب کنید. از خریدار بخواهید با موبایل برگه مشخصات را پیدا کند و استعلام بفرستد. بررسی کنید کد همان محصول به دست فروش برسد. پیش از اجرا، مسئول به‌روزرسانی کاتالوگ و مقصد درخواست‌ها را تعیین کنید. ارسال به ایمیل با اتصال به نرم‌افزار مدیریت مشتری هزینه یکسانی ندارد. هزینه اتصال و پشتیبانی را جداگانه در پیشنهاد بخواهید."}</p>
+        <div className="mt-4 flex flex-wrap gap-5 font-bold underline underline-offset-4">
+          <Link to="/blog/corporate-website-project-brief">{isEn ? "Prepare a project brief" : "تهیه شرح پروژه شرکتی"}</Link>
+          <Link to="/pricing">{isEn ? "Estimate the scope" : "برآورد هزینه طراحی سایت شرکتی"}</Link>
+        </div>
+      </section>}
       {service.body ? (
         <section aria-label={service.name} className="py-12 md:py-16">
           <div className="mx-auto max-w-4xl px-5">

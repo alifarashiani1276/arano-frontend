@@ -107,7 +107,7 @@ export default {
         "6xl": ["2.75rem", { lineHeight: "1.4" }], // 44px
       },
       fontFamily: {
-        sans: ["Vazir", ...fontFamily.sans],
+        sans: ["Peyda", ...fontFamily.sans],
         mono: [
           "ui-monospace",
           "SFMono-Regular",

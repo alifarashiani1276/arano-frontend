@@ -59,6 +59,7 @@ export default function ProjectCard({ project, index, wide = false }) {
             {url ? (
               <a
                 href={url}
+                data-portfolio-id={project.id}
                 {...(isExternal
                   ? { target: "_blank", rel: "noopener noreferrer" }
                   : {})}

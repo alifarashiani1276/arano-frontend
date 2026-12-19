@@ -35,6 +35,7 @@ export const getConsent = readConsent;
 export function startAnalytics() {
   if (!ENABLED || started || typeof window === "undefined") return;
   started = true;
+  collectVitals();
 
   window.dataLayer = window.dataLayer || [];
   gtag("consent", "default", {
@@ -43,6 +44,7 @@ export function startAnalytics() {
   });
   gtag("js", new Date());
   gtag("config", GA_ID, {
+    page_location: location.origin + location.pathname,
     send_page_view: false, // page_view را خودمان در تغییر مسیر SPA می‌فرستیم
     ...(location.search.includes("ga_debug=1") ? { debug_mode: true } : {}),
   });
@@ -71,18 +73,57 @@ export function setConsent(granted) {
   if (!ENABLED) return;
   startAnalytics();
   gtag("consent", "update", consentState(value));
+  if (granted && !/^\/(?:en\/)?(?:admin|dashboard|auth)(\/|$)/.test(location.pathname)) trackPageView();
 }
 
 export function trackPageView() {
-  if (!ENABLED || !started) return;
+  if (!ENABLED || !started || readConsent() !== "granted") return;
   gtag("event", "page_view", {
     page_title: document.title,
-    page_location: window.location.href,
-    page_path: window.location.pathname + window.location.search,
+    page_location: location.origin + location.pathname,
+    page_path: location.pathname,
   });
 }
 
 export function trackEvent(name, params = {}) {
-  if (!ENABLED || !started) return;
-  gtag("event", name, params);
+  if (!ENABLED || !started || readConsent() !== "granted") return;
+  gtag("event", name, { ...params, page_location: location.origin + location.pathname });
+}
+
+// A blocked analytics script must never hold up a form submission.
+export async function leadContext(lead_type) {
+  if (lead_type === "project" && readConsent() === "granted") startAnalytics();
+  const context = { lead_id: globalThis.crypto?.randomUUID?.(), lead_type };
+  if (!ENABLED || !started || readConsent() !== "granted") return context;
+  const client_id = await new Promise(resolve => {
+    const timeout = setTimeout(resolve, 300);
+    gtag("get", GA_ID, "client_id", id => {
+      clearTimeout(timeout);
+      resolve(id);
+    });
+  });
+  if (client_id && readConsent() === "granted") context.client_id = client_id;
+  return context;
+}
+
+export function confirmLead(context, response) {
+  if (typeof response === "string" && /^\s*</.test(response)) throw new Error("Unexpected HTML");
+  if (response?.success === false || response?.ok === false || response?.status === "error") {
+    throw new Error("Request rejected");
+  }
+  // With server-side GA enabled the API owns generate_lead.
+  if (response?.analytics_sent || response?.data?.analytics_sent ||
+      import.meta.env.VITE_SERVER_LEADS === "true") return;
+  trackEvent("generate_lead", { lead_type: context.lead_type, lead_id: context.lead_id });
+}
+
+function collectVitals() {
+  import("web-vitals").then(({onLCP, onCLS, onINP}) => {
+    const send = ({name, value, rating, id}) => {
+      if (/^\/(?:en\/)?(?:auth|admin|dashboard)(\/|$)/.test(location.pathname)) return;
+      trackEvent(name, {value: Math.round(value * (name === "CLS" ? 1000 : 1)),
+        metric_value: value, metric_rating: rating, metric_id: id, non_interaction: true});
+    };
+    [onLCP, onCLS, onINP].forEach(observe => observe(send));
+  }).catch(() => {});
 }

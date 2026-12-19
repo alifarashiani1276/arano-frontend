@@ -1,28 +1,31 @@
 import { Fragment, Suspense, lazy } from "react";
-import { Route, Routes } from "react-router-dom";
+import { Route, Routes, useLocation } from "react-router-dom";
 import { Navigate } from "./i18n/Link";
+import Seo from "./seo/Seo";
+import { stripLang } from "./i18n/config";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { Toaster } from "react-hot-toast";
 
+import NotFound from "./pages/NotFound";
 import Home from "./pages/Home";
-import WebDesignPage from "./pages/WebDesignPage";
-import ServicesPage from "./pages/ServicesPage";
-import PortfolioPage from "./pages/PortfolioPage";
-import AboutPage from "./pages/AboutPage";
-import TeamPage from "./pages/TeamPage";
-import ContactPage from "./pages/ContactPage";
+const WebDesignPage = lazy(() => import("./pages/WebDesignPage"));
+const ServicesPage = lazy(() => import("./pages/ServicesPage"));
+const PortfolioPage = lazy(() => import("./pages/PortfolioPage"));
+const AboutPage = lazy(() => import("./pages/AboutPage"));
+const TeamPage = lazy(() => import("./pages/TeamPage"));
+const ContactPage = lazy(() => import("./pages/ContactPage"));
 import { SERVICE_PAGES } from "./data/servicePages";
 import { BLOG_CATEGORIES } from "./data/blog";
 import { categoryPath } from "./lib/blog";
 import LegacyHashRedirect from "./ui/LegacyHashRedirect";
-import TermsPage from "./pages/TermsPage";
-import Login from "./pages/Login";
-import AdminLogin from "./pages/AdminLogin";
-import AdminForgotPassword from "./pages/AdminForgotPassword";
-import VerifyOtp from "./pages/VerifyOtp";
-import CompleteProfile from "./pages/CompleteProfile";
-import AuthPending from "./pages/AuthPending";
+const TermsPage = lazy(() => import("./pages/TermsPage"));
+const Login = lazy(() => import("./pages/Login"));
+const AdminLogin = lazy(() => import("./pages/AdminLogin"));
+const AdminForgotPassword = lazy(() => import("./pages/AdminForgotPassword"));
+const VerifyOtp = lazy(() => import("./pages/VerifyOtp"));
+const CompleteProfile = lazy(() => import("./pages/CompleteProfile"));
+const AuthPending = lazy(() => import("./pages/AuthPending"));
 import ScrollToTop from "./ui/ScrollToTop";
 import AnalyticsTracker from "./features/analytics/AnalyticsTracker";
 import CookieBanner from "./features/analytics/CookieBanner";
@@ -35,6 +38,7 @@ import ProtectedRoute from "./features/dashboard/ProtectedRoute";
 import SuperOnlyRoute from "./features/dashboard/SuperOnlyRoute";
 
 // صفحه‌های خدمت (۲۲ صفحه با یک قالب) فقط وقتی لازم شدند لود می‌شوند.
+const PricingPage = lazy(() => import("./pages/PricingPage"));
 const ServicePage = lazy(() => import("./pages/ServicePage"));
 
 // وبلاگ: صفحه‌ی اصلی، دسته‌ها و مقاله فقط وقتی لازم شدند لود می‌شوند.
@@ -76,19 +80,29 @@ const queryClient = new QueryClient({
 });
 
 function AppRoutes() {
+  const { pathname } = useLocation();
+  const privatePath = /^\/(auth|admin|dashboard)(\/|$)/.test(stripLang(pathname));
   return (
     <>
+      {privatePath && <Seo path={pathname} meta={{
+        noindex: true, title: pathname.startsWith("/en/") ? "Account access | ARANO" : "دسترسی به حساب | آرانو",
+        description: pathname.startsWith("/en/") ? "Secure account access" : "ورود و بازیابی حساب آرانو",
+      }} />}
       <LegacyHashRedirect />
-      <ScrollToTop />
       <AnalyticsTracker />
       <CookieBanner />
       <Suspense fallback={null}>
+        <ScrollToTop />
         <Routes>
           {/* صفحه‌های عمومی دو زبانه‌اند: بدون پیشوند = فارسی، /en/... = انگلیسی */}
           {["", "/en"].map((prefix) => (
             <Fragment key={`public-${prefix || "fa"}`}>
               <Route path={prefix || "/"} element={<Home />} />
+              {["web-design", "website-design", "ecommerce-website-design"].map(alias =>
+                <Route key={alias} path={`${prefix}/services/${alias}`} element={<Navigate replace to={alias.startsWith("ecommerce") ? "/web-design/store" : "/web-design"} />} />
+              )}
               <Route path={`${prefix}/services`} element={<ServicesPage />} />
+              <Route path={`${prefix}/pricing`} element={<PricingPage />} />
               <Route path={`${prefix}/portfolio`} element={<PortfolioPage />} />
               <Route path={`${prefix}/about`} element={<AboutPage />} />
               <Route path={`${prefix}/team`} element={<TeamPage />} />
@@ -105,7 +119,7 @@ function AppRoutes() {
               <Route path={`${prefix}/web-design`} element={<WebDesignPage />} />
               <Route
                 path={`${prefix}/services/*`}
-                element={<Navigate to="/services" replace />}
+                element={<NotFound />}
               />
               <Route path={`${prefix}/terms`} element={<TermsPage />} />
 
@@ -120,7 +134,7 @@ function AppRoutes() {
               ))}
               <Route
                 path={`${prefix}/blog/category/*`}
-                element={<Navigate to="/blog" replace />}
+                element={<NotFound />}
               />
               <Route
                 path={`${prefix}/blog/:slug`}
@@ -198,7 +212,7 @@ function AppRoutes() {
             </Route>
           </Route>
 
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>
     </>

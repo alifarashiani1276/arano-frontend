@@ -1,3 +1,4 @@
+import { ScopeTable, linkStyle } from "../services/Scope";
 import { ArrowBack } from "../../i18n/Arrow";
 import { Link } from "../../i18n/Link";
 import { useLang } from "../../i18n/LangContext";
@@ -60,6 +61,19 @@ export default function ArticleView({ post, posts }) {
       <div className="mt-12 grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,1fr)_16rem]">
         <div className="min-w-0 max-w-3xl">
           <ArticleBody content={post.content} />
+          {post.slug === "corporate-website-project-brief" && <Link className={linkStyle} to="/web-design/corporate">{isEn ? "Corporate website design" : "طراحی سایت شرکتی"}</Link>}
+          {post.slug === "website-design-joghatai-mashhad" && <Link className={linkStyle} to="/web-design#mashhad">{isEn ? "Website design in Mashhad" : "طراحی سایت در مشهد"}</Link>}
+          {post.slug === "website-design-cost" && <>
+            <ScopeTable />
+            <Link className={linkStyle} to="/pricing">{isEn ? "Prepare an estimate" : "برآورد هزینه پروژه شما"}</Link>
+          </>}
+          {post.slug === "online-store-website-guide" &&
+            <Link className={linkStyle} to="/web-design/store">{isEn ? "View our online store design process" : "مراحل طراحی سایت فروشگاهی و درخواست برآورد از آرانو"}</Link>}
+          {post.slug === "seo-friendly-website-design" && <section className="mt-8 rounded-2xl bg-surface-2 p-6 leading-8">
+            <h2 className="mb-3 text-xl font-bold">{isEn ? "A delivery check from ARANO" : "نمونه کنترل تحویل در سایت آرانو"}</h2>
+            <p>{isEn ? "Before the change, English login pages returned the Persian homepage canonical. The updated build gives each login its own URL and noindex. After deployment, check the raw HTML again and confirm that login URLs are absent from the sitemap." : "در بررسی ۲۸ آذر ۱۴۰۵، صفحه ورود انگلیسی آرانو در HTML اولیه، صفحه اصلی فارسی را به‌عنوان نشانی مرجع معرفی می‌کرد. در خروجی بیلد اصلاح‌شده، صفحه ورود نشانی مرجع خودش و دستور noindex دارد. پس از انتشار باید همین دو مورد را در پاسخ سرور و نبود مسیر ورود را در نقشه سایت کنترل کرد."}</p>
+            <Link className={linkStyle} to="/web-design">{isEn ? "Website design services" : "خدمات طراحی سایت آرانو"}</Link>
+          </section>}
 
           {post.tags.length > 0 && (
             <ul aria-label={t("برچسب‌ها")} className="mt-10 flex flex-wrap gap-2">
@@ -93,6 +107,7 @@ export default function ArticleView({ post, posts }) {
         )}
       </div>
 
+      <Link to="/team" className={linkStyle}>{isEn ? "Meet the ARANO team" : "آشنایی با تیم آرانو"}</Link>
       <RelatedPosts post={post} posts={posts} />
 
       <Link

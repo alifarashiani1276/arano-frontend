@@ -139,6 +139,7 @@ export function localizePost(post, lang = "fa") {
   return {
     ...post,
     title: en.title || post.title,
+    author: post.author === "تیم آرانو" ? "ARANO Team" : post.author,
     seoTitle: en.seoTitle,
     excerpt: en.excerpt || post.excerpt,
     tags: en.tags,

@@ -27,11 +27,11 @@ function cspPlugin(apiOrigin) {
 
         const csp = [
           "default-src 'self'",
-          `script-src 'self' ${hashes.join(" ")}`.trim(),
+          `script-src 'self' https://www.googletagmanager.com ${hashes.join(" ")}`.trim(),
           "style-src 'self' 'unsafe-inline'",
           "img-src 'self' data: https:",
           "font-src 'self' data:",
-          `connect-src 'self' ${apiOrigin}`.trim(),
+          `connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com ${apiOrigin}`.trim(),
           "object-src 'none'",
           "base-uri 'self'",
           "form-action 'self'",
